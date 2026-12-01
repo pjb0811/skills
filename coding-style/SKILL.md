@@ -1,13 +1,13 @@
 ---
 name: coding-style
-description: "Repo-agnostic coding conventions: (A) find and follow a repository's existing conventions before editing; (B) bulk-rename files or folders to another case (e.g. kebab-case) without breaking imports; (C) comments as present-tense constraints, not history; (D) boolean names (is/has/can values, bare-adjective props); (E) braces on every if/else; (F) subcomponents as sibling files with a pure index.ts barrel; (G) blank lines at statement-group boundaries; (H) code order inside components and hooks; (I) split crowded folders by feature, not file type; (J) long Tailwind class lists in cn(). Use when writing or editing code in any repository, naming a boolean, adding a component with subcomponents, restructuring a component or folder, or writing a long className, or when the user says '코딩 스타일대로', '컨벤션 맞춰줘', '주석 정리', '케밥 케이스로 바꿔줘', '폴더 정리', '클래스명이 길어', 'follow the project conventions'."
+description: "Repo-agnostic coding conventions: (A) find and follow a repository's existing conventions before editing; (B) bulk-rename files or folders to another case (e.g. kebab-case) without breaking imports; (C) comments as present-tense constraints, not history; (D) boolean names (is/has/can values, bare-adjective props); (E) braces on every if/else; (F) subcomponents as sibling files with a pure index.ts barrel; (G) blank lines at statement-group boundaries; (H) code order inside components and hooks; (I) split crowded folders by feature, not file type; (J) long Tailwind class lists in cn(); (K) arrow functions, named exports, props destructuring, interface/union types without enum, handleX handler names, no nested ternaries. Use when writing or editing code in any repository, naming a boolean, choosing how to export, naming an event handler, adding a component with subcomponents, restructuring a component or folder, or writing a long className, or when the user says '코딩 스타일대로', '컨벤션 맞춰줘', '주석 정리', '케밥 케이스로 바꿔줘', '폴더 정리', '클래스명이 길어', 'follow the project conventions'."
 ---
 
 # Coding Style
 
 저장소 전반에서 일관된 방식으로 코드를 다루기 위한 절차 모음. 여러 개의 독립된 하위 절차로 구성되며, 새로운 상황이 생기면 이 파일에 섹션을 추가해서 계속 확장한다.
 
-> **이 파일의 명령어·스니펫(perl 변환식, Node 치환 정규식 등)은 예시다.** 더 나은 도구·방법이 있으면 그걸 쓴다. 바꿀 수 없는 것은 **지켜야 할 결과와 검증 기준**이다 — deepest-first 순서, `git mv` 로 히스토리 보존, 경로 세그먼트 경계를 지키는 치환, typecheck/lint/build 로 확인. 반대로 **취향 규칙**(명명·배럴·주석·boolean 이름·중괄호·빈 줄·서브컴포넌트 구조·컴포넌트 내부 순서·기능 단위 하위 폴더·긴 클래스명)은 사용자가 정한 결정이므로 "더 나은 방법"으로 대체하지 않는다.
+> **이 파일의 명령어·스니펫(perl 변환식, Node 치환 정규식 등)은 예시다.** 더 나은 도구·방법이 있으면 그걸 쓴다. 바꿀 수 없는 것은 **지켜야 할 결과와 검증 기준**이다 — deepest-first 순서, `git mv` 로 히스토리 보존, 경로 세그먼트 경계를 지키는 치환, typecheck/lint/build 로 확인. 반대로 **취향 규칙**(명명·배럴·주석·boolean 이름·중괄호·빈 줄·서브컴포넌트 구조·컴포넌트 내부 순서·기능 단위 하위 폴더·긴 클래스명·함수와 export 작성 방식)은 사용자가 정한 결정이므로 "더 나은 방법"으로 대체하지 않는다.
 
 - **A. 기존 컨벤션 파악하고 따르기** — 코드를 작성/수정하기 전에 항상 먼저 확인
 - **B. 네이밍 컨벤션 일괄 변경** — 디렉토리/파일명 케이스 컨벤션을 바꿔야 할 때
@@ -19,6 +19,7 @@ description: "Repo-agnostic coding conventions: (A) find and follow a repository
 - **H. 컴포넌트 내부 코드 순서** — 함수 컴포넌트·커스텀 훅을 새로 쓰거나 구조를 고칠 때
 - **I. 커진 폴더를 기능 단위 하위 폴더로 나누기** — 한 폴더에 파일이 평평하게 쌓여 구조가 안 보일 때
 - **J. 긴 클래스명** — Tailwind 클래스가 길어지거나 조건부·변형 클래스를 조합할 때
+- **K. 함수·export·타입 작성 방식** — 함수·컴포넌트·타입을 새로 쓰거나, export 방식·핸들러 이름을 정할 때
 
 ---
 
@@ -294,21 +295,22 @@ import한 바인딩에 `Main.Sub = Sub`를 바로 대입하면 `TS2339: Property
 
 ```ts
 // checkbox/index.ts
-import CheckboxImpl, { type Props } from './checkbox';
-import Group from './group';
+import { Checkbox as CheckboxImpl, type CheckboxProps } from './checkbox';
+import { Group } from './group';
 
 type CheckboxComponent = typeof CheckboxImpl & { Group: typeof Group };
 
-const Checkbox = CheckboxImpl as CheckboxComponent;
+export const Checkbox = CheckboxImpl as CheckboxComponent;
 
 Checkbox.Group = Group;
 
-export default Checkbox;
-export type { Props };
+export type { CheckboxProps };
 ```
 
-- 구현 파일(`checkbox.tsx`)의 export 식별자는 그대로 둔다. 배럴에서 붙이는 `CheckboxImpl` 별칭은 합성용 변수 `const Checkbox`와 이름이 겹치지 않게 하려는 것뿐이다.
-- 정적 합성이 없으면 배럴은 재export 한 줄이면 된다: `export { default, type FrameProps } from './frame';`
+- 구현 파일(`checkbox.tsx`)의 export 식별자는 그대로 둔다. 배럴에서 붙이는 `CheckboxImpl` 별칭은 합성용 변수 `Checkbox`와 이름이 겹치지 않게 하려는 것뿐이다.
+- export 는 named 로 쓴다(섹션 K2). Props 타입은 배럴끼리 `export *` 로 모여도 겹치지 않게 `CheckboxProps` 처럼 컴포넌트 이름을 붙인다.
+- 정적 합성이 없으면 배럴은 재export 한 줄이면 된다: `export { Frame, type FrameProps } from './frame';`
+- 이미 default export 로 배럴을 쓰는 저장소(`export default Checkbox`)는 K2 엣지 케이스대로 그 공개 API 를 유지한다.
 - 내부에서만 쓰이거나 subpath로 직접 import되는 하위 파일은 억지로 배럴에 재export하지 않는다.
 
 이 구조를 쓰는 이유:
@@ -390,7 +392,7 @@ if (typeof handler !== 'function') {
 그룹 사이에는 빈 줄을 한 줄 넣는다(섹션 G 의 "선언 → 그 값을 쓰는 코드" 경계).
 
 ```tsx
-export function SearchPanel({ initialQuery, onSelect }: Props) {
+export const SearchPanel = ({ initialQuery, onSelect }: SearchPanelProps) => {
   const router = useRouter();
   const { data: items = [] } = useSearchItems();
 
@@ -398,7 +400,7 @@ export function SearchPanel({ initialQuery, onSelect }: Props) {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const filtered = useMemo(
-    () => items.filter((item) => item.name.includes(query)),
+    () => items.filter(item => item.name.includes(query)),
     [items, query],
   );
 
@@ -427,8 +429,10 @@ export function SearchPanel({ initialQuery, onSelect }: Props) {
       onSelect={handleSelect}
     />
   );
-}
+};
 ```
+
+함수 형태·export·핸들러 이름(`handleSelect`)은 섹션 K 를 따른다.
 
 ### H2. 순서보다 먼저 지킬 것
 
@@ -569,3 +573,92 @@ const variantClasses: Record<Variant, string> = {
 - **적용 범위**: 새로 쓰거나 고치는 코드에 적용한다. 기존 코드에 `//`를 붙이거나 인자를 나누려고 일괄 변경하지 않는다. 일괄 정리는 사용자가 요청할 때만 하고, 동작 변경과 같은 커밋에 섞지 않는다.
 - **플러그인이나 옵션이 없는 저장소**: J1 설정을 저장소에 추가할지 사용자에게 제안한다. 추가하면 기존 파일이 다시 포맷될 수 있으므로, `prettier --list-different`로 바뀌는 파일을 먼저 세어 함께 알린다. 특히 `tailwindStylesheet`를 처음 지정하면 테마 토큰이 들어간 클래스 전체가 다시 정렬되어 diff 가 커진다. 설정 추가와 전체 재포맷은 다른 변경과 섞지 않고 별도 PR 로 낸다.
 - **`cn`이 없는 저장소**: 이 절을 위해 새로 만들지 않는다. 조건부·변형 클래스가 필요해질 때 저장소 관례(`clsx` 등)를 따르고, 없으면 사용자에게 묻는다.
+
+---
+
+## K. 함수·export·타입 작성 방식
+
+사용자가 정한 개인 전역 규칙이다. pjb0811 저장소 코드(2021~2026)를 비교해, 많이 쓰던 방식이 아니라 이유가 분명한 쪽을 골랐다(2026-12 정리). 섹션 E·G 와 마찬가지로 A4의 "이웃 파일 우선"보다 우선하고, 저장소 린트 설정이나 스타일 문서가 다르게 정했으면 그쪽을 따른다.
+
+### K1. 함수는 화살표 함수로 쓴다
+
+모듈 최상위 함수와 직접 쓰는 컴포넌트·훅은 `const name = () => {}` 로 쓴다. `function` 선언과의 차이는 작아서, 이미 대부분의 코드가 쓰는 화살표로 통일한다.
+
+```tsx
+// 지양
+export function formatSize(bytes: number) { ... }
+export function FileRow({ file }: FileRowProps) { ... }
+
+// 지향
+export const formatSize = (bytes: number) => { ... };
+export const FileRow = ({ file }: FileRowProps) => { ... };
+```
+
+대상이 아닌 것:
+
+- shadcn 처럼 외부에서 가져와 관리하는 코드(`core/` 래퍼 등). 원본 형태를 유지해야 다음 갱신 때 비교가 쉽다.
+- 프레임워크 진입 파일(Next `page.tsx`·`layout.tsx`, 라우트 모듈)은 프레임워크 문서와 저장소의 기존 형태를 따른다.
+- 화살표로 쓸 수 없는 함수: `function*` 제너레이터, 오버로드 시그니처, `this` 를 쓰는 함수.
+- `.tsx` 의 제네릭 컴포넌트는 `<T,>(props: Props<T>) => ...` 처럼 쉼표를 붙여 JSX 로 읽히지 않게 한다.
+
+### K2. export 는 named 로 쓴다
+
+- 컴포넌트·훅·유틸·타입 모두 named export 로 쓰고, 배럴도 named 로 재export 한다.
+- 이유: default export 는 import 하는 쪽이 이름을 마음대로 붙여 같은 대상이 파일마다 다른 이름으로 불리고, 이름 변경·자동 import 가 덜 정확하며, `export *` 로 재export 되지 않아 배럴마다 `export { default as X }` 를 따로 써야 한다.
+- 프레임워크가 default 를 요구하는 자리만 default 로 쓴다: Next `page`·`layout`·`route` 등 진입 파일, `React.lazy` 로 불러오는 모듈, 설정 파일(`vite.config.ts` 등).
+
+K2 엣지 케이스:
+
+- **공개 API 의 export 방식은 바꾸지 않는다.** 패키지가 default 로 내보내는 것을 named 로 바꾸면 소비자 import 가 깨지는 브레이킹 체인지다. 메이저 버전에서 사용자가 정할 때만 바꾼다.
+- **저장소 문서가 default 를 정해 둔 경우**(예: "훅은 default export")는 그 문서를 따르고, 이 규칙과 다르다는 점을 사용자에게 알린다. 문서를 고칠지는 사용자가 정한다.
+- 기존 default export 파일을 고칠 때 export 방식까지 바꾸면 그 파일을 import 하는 곳이 모두 diff 에 들어간다. export 방식 변경은 동작 변경과 섞지 않고 별도 커밋으로 낸다.
+
+### K3. props 는 매개변수 자리에서 구조 분해한다
+
+```tsx
+// 지양
+export const Field = (props: FieldProps) => {
+  const { binding, onChange } = props;
+
+// 지향
+export const Field = ({ binding, onChange }: FieldProps) => {
+```
+
+- 시그니처만 봐도 무엇을 쓰는지 보이고, 기본값을 그 자리에 둘 수 있다(`({ size = 'md' }: ButtonProps)`).
+- 나머지를 그대로 넘길 때는 `({ className, ...props }: ButtonProps)` 로 받는다.
+
+### K4. 타입
+
+- 객체 모양은 `interface`, 유니온·교차·매핑·유틸리티 타입 같은 조합은 `type` 으로 쓴다.
+- `enum` 을 쓰지 않는다. 문자열 리터럴 유니온(`type Side = 'left' | 'right'`)이나 `as const` 객체와 거기서 뽑은 타입으로 쓴다. `enum` 은 런타임 코드를 만들어 TypeScript `erasableSyntaxOnly`·Node 타입 제거·Babel 단독 변환과 맞지 않는다.
+
+### K5. 이벤트 핸들러 이름
+
+| 자리 | 형태 | 예 |
+| --- | --- | --- |
+| 핸들러를 받는 prop | `onX` | `onSelect`, `onOpenChange` |
+| 컴포넌트·훅 안에서 구현하는 핸들러 | `handleX` | `handleSelect`, `handleKeyDown` |
+
+- 이름만으로 밖에서 받은 것(prop)인지 안에서 만든 것인지 구분된다. prop `onSelect` 를 감싸는 함수도 예외 없이 `handleSelect` 다.
+- JSX 에 바로 쓰는 짧은 인라인 화살표(`onChange={e => setText(e.target.value)}`)는 이름을 붙이지 않아도 된다.
+
+### K6. 기본값·비동기·조건식
+
+- 기본값은 `??` 로 준다. `||` 는 `0`·`''`·`false` 도 버리므로, 그 값들을 일부러 버릴 때만 쓴다(`Number(x) || 0` 으로 `NaN` 을 0 으로 바꾸는 경우).
+- Promise 는 `.then()` 체인 대신 `async`/`await` 로 쓴다.
+- 삼항을 중첩하지 않는다. 분기가 셋 이상이면 early return, 룩업 객체, 또는 `if` 로 나눈다.
+
+  ```tsx
+  // 지양
+  const placeholder = kind === 'url' ? urlText : kind === 'email' ? emailText : telText;
+
+  // 지향
+  const PLACEHOLDERS = { url: urlText, email: emailText, tel: telText };
+  const placeholder = PLACEHOLDERS[kind];
+  ```
+
+### K 엣지 케이스
+
+- **적용 범위**: 섹션 E·G 와 같다. 새로 쓰거나 고친 코드에만 적용하고, 손대지 않은 코드를 이 규칙 때문에 바꾸지 않는다. 일괄 변경은 사용자가 요청할 때만 하고, 동작 변경과 같은 커밋에 섞지 않는다.
+- **외부 라이브러리·프레임워크가 정한 형태**(타입 확장용 `interface` 선언 병합, 프레임워크가 요구하는 export 이름과 방식)는 그대로 쓴다.
+- **린트로 강제할 수 있는 규칙**은 문서보다 저장소 ESLint 설정으로 강제하는 편이 정확하다: 중괄호(섹션 E) `curly: ['error', 'all']`, 중첩 삼항 `no-nested-ternary`, `enum` 금지 `no-restricted-syntax`(`TSEnumDeclaration`). 저장소에 설정이 없으면 추가를 제안만 하고, 추가는 기존 코드 수정과 함께 별도 PR 로 낸다.
