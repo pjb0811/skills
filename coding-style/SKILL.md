@@ -1,13 +1,13 @@
 ---
 name: coding-style
-description: "Repo-agnostic coding conventions: (A) find and follow a repository's existing conventions before editing; (B) bulk-rename files or folders to another case (e.g. kebab-case) without breaking imports; (C) comments as present-tense constraints, not history; (D) boolean names (is/has/can values, bare-adjective props); (E) braces on every if/else; (F) subcomponents as sibling files with a pure index.ts barrel; (G) blank lines at statement-group boundaries; (H) code order inside components and hooks; (I) split crowded folders by feature, not file type; (J) long Tailwind class lists in cn(); (K) arrow functions, named exports, props destructuring, interface/union types without enum, handleX handler names, no nested ternaries. Use when writing or editing code in any repository, naming a boolean, choosing how to export, naming an event handler, adding a component with subcomponents, restructuring a component or folder, or writing a long className, or when the user says '코딩 스타일대로', '컨벤션 맞춰줘', '주석 정리', '케밥 케이스로 바꿔줘', '폴더 정리', '클래스명이 길어', 'follow the project conventions'."
+description: "Repo-agnostic coding conventions: (A) follow a repository's existing conventions; (B) bulk-rename files or folders (e.g. to kebab-case) without breaking imports; (C) comments as present-tense constraints; (D) boolean names; (E) braces on every if/else; (F) subcomponents as sibling files with a pure index.ts barrel; (G) blank lines between statement groups; (H) code order inside components and hooks; (I) split crowded folders by feature; (J) long Tailwind class lists in cn(); (K) arrow functions, named exports, no enum, handleX handlers; (L) what to clean up first in a refactoring backlog. Use when writing or editing code in any repository, naming things, restructuring a component or folder, or choosing the next cleanup or refactoring task, or when the user says '코딩 스타일대로', '컨벤션 맞춰줘', '주석 정리', '케밥 케이스로 바꿔줘', '폴더 정리', '클래스명이 길어', '뭐부터 정리할까', '리팩터링 순서', 'what should I clean up first'."
 ---
 
 # Coding Style
 
 저장소 전반에서 일관된 방식으로 코드를 다루기 위한 절차 모음. 여러 개의 독립된 하위 절차로 구성되며, 새로운 상황이 생기면 이 파일에 섹션을 추가해서 계속 확장한다.
 
-> **이 파일의 명령어·스니펫(perl 변환식, Node 치환 정규식 등)은 예시다.** 더 나은 도구·방법이 있으면 그걸 쓴다. 바꿀 수 없는 것은 **지켜야 할 결과와 검증 기준**이다 — deepest-first 순서, `git mv` 로 히스토리 보존, 경로 세그먼트 경계를 지키는 치환, typecheck/lint/build 로 확인. 반대로 **취향 규칙**(명명·배럴·주석·boolean 이름·중괄호·빈 줄·서브컴포넌트 구조·컴포넌트 내부 순서·기능 단위 하위 폴더·긴 클래스명·함수와 export 작성 방식)은 사용자가 정한 결정이므로 "더 나은 방법"으로 대체하지 않는다.
+> **이 파일의 명령어·스니펫(perl 변환식, Node 치환 정규식 등)은 예시다.** 더 나은 도구·방법이 있으면 그걸 쓴다. 바꿀 수 없는 것은 **지켜야 할 결과와 검증 기준**이다 — deepest-first 순서, `git mv` 로 히스토리 보존, 경로 세그먼트 경계를 지키는 치환, typecheck/lint/build 로 확인. 반대로 **취향 규칙**(명명·배럴·주석·boolean 이름·중괄호·빈 줄·서브컴포넌트 구조·컴포넌트 내부 순서·기능 단위 하위 폴더·긴 클래스명·함수와 export 작성 방식·정리 순서)은 사용자가 정한 결정이므로 "더 나은 방법"으로 대체하지 않는다.
 
 - **A. 기존 컨벤션 파악하고 따르기** — 코드를 작성/수정하기 전에 항상 먼저 확인
 - **B. 네이밍 컨벤션 일괄 변경** — 디렉토리/파일명 케이스 컨벤션을 바꿔야 할 때
@@ -20,6 +20,7 @@ description: "Repo-agnostic coding conventions: (A) find and follow a repository
 - **I. 커진 폴더를 기능 단위 하위 폴더로 나누기** — 한 폴더에 파일이 평평하게 쌓여 구조가 안 보일 때
 - **J. 긴 클래스명** — Tailwind 클래스가 길어지거나 조건부·변형 클래스를 조합할 때
 - **K. 함수·export·타입 작성 방식** — 함수·컴포넌트·타입을 새로 쓰거나, export 방식·핸들러 이름을 정할 때
+- **L. 정리 대상과 순서를 정하는 기준** — 정리·리팩터링할 것이 여러 개라 무엇부터 할지 정할 때
 
 ---
 
@@ -662,3 +663,55 @@ export const Field = ({ binding, onChange }: FieldProps) => {
 - **적용 범위**: 섹션 E·G 와 같다. 새로 쓰거나 고친 코드에만 적용하고, 손대지 않은 코드를 이 규칙 때문에 바꾸지 않는다. 일괄 변경은 사용자가 요청할 때만 하고, 동작 변경과 같은 커밋에 섞지 않는다.
 - **외부 라이브러리·프레임워크가 정한 형태**(타입 확장용 `interface` 선언 병합, 프레임워크가 요구하는 export 이름과 방식)는 그대로 쓴다.
 - **린트로 강제할 수 있는 규칙**은 문서보다 저장소 ESLint 설정으로 강제하는 편이 정확하다: 중괄호(섹션 E) `curly: ['error', 'all']`, 중첩 삼항 `no-nested-ternary`, `enum` 금지 `no-restricted-syntax`(`TSEnumDeclaration`). 저장소에 설정이 없으면 추가를 제안만 하고, 추가는 기존 코드 수정과 함께 별도 PR 로 낸다.
+
+---
+
+## L. 정리 대상과 순서를 정하는 기준
+
+정리·리팩터링할 것이 여러 개일 때 무엇을 먼저 할지 정하는 기준이다. 번호순이나 쉬운 순으로 고르면, 진행 중이던 큰 작업이 반쯤 끝난 채 남거나 곧 바뀔 이름에 맞춰 고친 코드를 다시 고치게 된다. 버그 수정과 기능 추가의 우선순위에는 적용하지 않는다.
+
+### L1. 먼저 종류를 나눈다
+
+작업량, 난이도, 이슈 번호는 순서의 기준이 아니다(사용자가 "작은 것부터"라고 하면 그대로 따른다). 작업마다 아래 종류를 먼저 정한다.
+
+| 종류 | 뜻 | 다루는 방법 |
+| --- | --- | --- |
+| **핵심** | 저장소가 지켜야 하는 불변 조건과 주된 동작 | 남기고 단단하게 한다. 같은 일을 하는 경로가 둘이면 하나로 합친다 |
+| **기준 없이 쌓인 코드** | 같은 일을 두 번 구현한 것, 한 함수·파일이 여러 책임을 진 것, 한 규칙이 여러 곳에 흩어진 것 | 핵심이 정한 경계 위에서 합치거나 나눈다 |
+| **경계를 넘는 의존** | 핵심이 사용처의 이름·키·화면·도메인 예시를 알거나, 사용처가 핵심의 내부에 손대는 것 | 방향을 바로잡는다. 핵심은 사용처를 모르고, 사용처가 주입한다 |
+| **쓰는 곳이 없는 공개 표면** | 아무도 쓰지 않는 prop·옵션·export | 고치기 전에 없앨지부터 정한다. 쓰인 적 없는 조합은 검증된 적도 없다 |
+
+공개 표면을 없애는 것은 브레이킹 체인지다. 저장소 안에 쓰는 곳이 없어도 외부 소비자가 있을 수 있으므로, 없앨지와 시점은 사용자가 정한다.
+
+### L2. 순서를 정하는 규칙
+
+1. **경계를 먼저 정한다.** 무엇이 핵심이고 무엇이 사용처의 몫인지에 다른 작업이 달려 있다.
+2. **곧 바뀔 이름과 선언을 먼저 확정한다.** 그 이름을 읽는 코드는 그다음에 고친다. 순서가 반대면 같은 코드를 두 번 옮긴다.
+3. **파일의 주석·이름 정리는 그 파일을 다시 쓰는 작업 뒤에 한다.**
+4. **큰 함수와 폴더는 의존하는 구조가 정해진 뒤에 나눈다.** 다른 작업과 모두 충돌하는 파일 이동은 마지막에 한 번에 한다(섹션 I4).
+5. **같은 파일을 건드리지 않는 작업은 서로 기다리게 하지 않는다.** 순서를 매기지 말고 독립된 작업으로 표시한다.
+6. **주입 지점은 필요한 사용처가 있을 때만 만든다.** 사용처로 옮기려면 주입 지점이 필요하지만, 쓸 곳이 아직 없으면 계획만 이슈에 적고 미룬다.
+
+### L3. 제안하거나 이어서 할 때
+
+- 기준을 먼저 말하고 작업마다 종류를 붙인다. 크기는 추정이라고 밝히고, 코드를 다시 읽지 않았으면 "이슈 본문 기준"이라고 쓴다.
+- 다음 번호로 기계적으로 넘어가지 않는다. 진행 중이던 더 큰 작업이 끝났는지 먼저 확인하고, 남았으면 이어서 할지 묻는다.
+- 오래된 이슈를 적힌 대로 따르지 않는다. 지금 코드와 대조해 이미 해결된 부분을 빼고, 이슈 본문을 현재 상태로 고치자고 제안한다.
+- 여러 파일이나 작업에 걸친 결정은 기록할 곳(관련 이슈나 저장소 지침 문서)을 제안한다. 문서는 사용자가 요청할 때만 만들거나 고친다. 파일 하나에만 걸린 제약이면 주석으로 충분하다(섹션 C).
+
+예시:
+
+```text
+기준: 경계 → 이름 → 구조 → 이동. 크기는 이슈 본문 기준 추정.
+
+1. [경계를 넘는 의존] 핵심에서 화면 이름을 빼고 사용처가 넘기게 한다 (중간)
+2. [핵심] 저장 경로 두 개를 하나로 합친다 (큼, 1에 의존)
+3. [기준 없이 쌓인 코드] 합친 파일의 큰 함수를 나누고 주석을 정리한다 (중간, 2에 의존)
+독립: [쓰는 곳이 없는 공개 표면] 옵션 `legacyMode` 를 없앨지 결정 필요
+```
+
+### L 엣지 케이스
+
+- **두 종류에 걸친 작업**은 앞선 쪽으로 본다: 경계 결정 > 핵심 > 기준 없이 쌓인 코드 > 경계를 넘는 의존 > 쓰는 곳이 없는 공개 표면. 이것은 종류를 고르는 순서이고, 실제 작업 순서는 L2 의 의존 관계로 정한다.
+- **저장소 문서나 이슈가 순서를 정해 두었으면** 그쪽을 따른다. 문서가 지금 코드와 맞는지는 확인한다.
+- **작업이 하나뿐이거나 서로 무관한 작은 정리**면 분류와 표를 만들지 않고 바로 한다.
